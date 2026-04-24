@@ -1,73 +1,37 @@
-# React + TypeScript + Vite
+# Clean Architecture React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite + TypeScript starter organized with Clean Architecture, CQRS (`CommandBus` / `QueryBus`), and MSW for local development/testing.
 
-Currently, two official plugins are available:
+## Documentation
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Vietnamese docs: [`docs-vi/`](./docs-vi)
+- English docs: [`docs-en/`](./docs-en)
 
-## React Compiler
+### Recommended starting points
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Project structure  
+  - VI: [`docs-vi/01-cau-truc-du-an.md`](./docs-vi/01-cau-truc-du-an.md)  
+  - EN: [`docs-en/01-project-structure.md`](./docs-en/01-project-structure.md)
+- Bus, pipeline, and application layer  
+  - VI: [`docs-vi/02-bus-pipeline-va-application.md`](./docs-vi/02-bus-pipeline-va-application.md)  
+  - EN: [`docs-en/02-bus-pipeline-and-application.md`](./docs-en/02-bus-pipeline-and-application.md)
+- Feature scaffold script  
+  - VI: [`docs-vi/03-scaffold-feature-script.md`](./docs-vi/03-scaffold-feature-script.md)  
+  - EN: [`docs-en/03-feature-scaffold-script.md`](./docs-en/03-feature-scaffold-script.md)
+- Testing guide  
+  - VI: [`docs-vi/TESTING_GUIDE.md`](./docs-vi/TESTING_GUIDE.md)  
+  - EN: [`docs-en/TESTING_GUIDE.md`](./docs-en/TESTING_GUIDE.md)
 
-## Expanding the ESLint configuration
+## Run locally
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Test
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run test
+npm run test:run
 ```
