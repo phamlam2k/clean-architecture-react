@@ -1,19 +1,16 @@
-import { useRef } from 'react'
+import { useMemo } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { AppProviders } from './providers/AppProviders'
 import { ErrorBoundary } from '@/shared/components/feedback/ErrorBoundary'
 import { createAppRouter } from './router'
 
 export default function App() {
-  const routerRef = useRef<ReturnType<typeof createAppRouter> | null>(null)
-  if (!routerRef.current) {
-    routerRef.current = createAppRouter()
-  }
+  const router = useMemo(() => createAppRouter(), [])
 
   return (
     <AppProviders>
       <ErrorBoundary>
-        <RouterProvider router={routerRef.current} />
+        <RouterProvider router={router} />
       </ErrorBoundary>
     </AppProviders>
   )

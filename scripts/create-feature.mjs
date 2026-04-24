@@ -368,7 +368,8 @@ export function use${pascal}List(filters: { search: string; page: number; pageSi
 }
 
 function tmplHookDetail({ pascal, entityPascal, featureImportBase, sharedEntityImport }) {
-  const entImport = sharedEntityImport || `${featureImportBase}/domain/entities/${entityPascal}.entity`
+  const entImport =
+    sharedEntityImport || `${featureImportBase}/domain/entities/${entityPascal}.entity`
   return `import { useQuery } from '@tanstack/react-query'
 import { queryBus } from '@/app/bus'
 import { Get${pascal}ByIdQuery } from '${featureImportBase}/application/queries/Get${pascal}ByIdQuery'
@@ -665,13 +666,7 @@ function tmplScaffold({ pascal, moduleNs, repoKey, repoClass, routeExport }) {
 `
 }
 
-function generateFeatureSlice({
-  baseDir,
-  domainKebab,
-  subKebab,
-  mode,
-  hasShared,
-}) {
+function generateFeatureSlice({ baseDir, domainKebab, subKebab, mode, hasShared }) {
   const apiSegment = subKebab || domainKebab
   const pascal = toPascal(subKebab || domainKebab)
   const EP = hasShared
@@ -722,13 +717,28 @@ export class ${EP} {
     path.join(baseDir, `domain/repositories/I${pascal}Repository.ts`),
     irepo({ entityPascal: EP, pascal, mode, relEntity: relFromDomainRepo })
   )
-  write(path.join(baseDir, `infrastructure/repositories/${repoClass}.ts`), repoImpl({ pascal, entityPascal: EP, apiSegment, mode, relEntity: relFromInfra }))
+  write(
+    path.join(baseDir, `infrastructure/repositories/${repoClass}.ts`),
+    repoImpl({ pascal, entityPascal: EP, apiSegment, mode, relEntity: relFromInfra })
+  )
 
-  write(path.join(baseDir, `application/queries/Get${pascal}ListQuery.ts`), tmplGetListQuery({ pascal, entityPascal: EP, relEntity: relFromQueries }))
+  write(
+    path.join(baseDir, `application/queries/Get${pascal}ListQuery.ts`),
+    tmplGetListQuery({ pascal, entityPascal: EP, relEntity: relFromQueries })
+  )
   if (mode === 2) {
-    write(path.join(baseDir, `application/queries/Get${pascal}ByIdQuery.ts`), tmplGetById({ pascal, entityPascal: EP, relEntity: relFromQueries }))
-    write(path.join(baseDir, `application/commands/Create${pascal}Command.ts`), tmplCreate({ pascal, entityPascal: EP, relEntity: relFromQueries }))
-    write(path.join(baseDir, `application/commands/Update${pascal}Command.ts`), tmplUpdate({ pascal, entityPascal: EP, relEntity: relFromQueries }))
+    write(
+      path.join(baseDir, `application/queries/Get${pascal}ByIdQuery.ts`),
+      tmplGetById({ pascal, entityPascal: EP, relEntity: relFromQueries })
+    )
+    write(
+      path.join(baseDir, `application/commands/Create${pascal}Command.ts`),
+      tmplCreate({ pascal, entityPascal: EP, relEntity: relFromQueries })
+    )
+    write(
+      path.join(baseDir, `application/commands/Update${pascal}Command.ts`),
+      tmplUpdate({ pascal, entityPascal: EP, relEntity: relFromQueries })
+    )
   }
 
   if (hasShared && sharedEntityImport) {
@@ -737,7 +747,10 @@ export class ${EP} {
       tmplHookListShared({ pascal, entityPascal: EP, featureImportBase, sharedEntityImport })
     )
   } else {
-    write(path.join(baseDir, `presentation/hooks/use${pascal}List.ts`), tmplHookList({ pascal, entityPascal: EP, featureImportBase }))
+    write(
+      path.join(baseDir, `presentation/hooks/use${pascal}List.ts`),
+      tmplHookList({ pascal, entityPascal: EP, featureImportBase })
+    )
   }
   if (mode === 2) {
     write(
@@ -750,10 +763,19 @@ export class ${EP} {
     )
   }
 
-  write(path.join(baseDir, `presentation/pages/${pascal}ListPage.tsx`), tmplListPage({ pascal, routeSegment: routeSeg, mode }))
+  write(
+    path.join(baseDir, `presentation/pages/${pascal}ListPage.tsx`),
+    tmplListPage({ pascal, routeSegment: routeSeg, mode })
+  )
   if (mode === 2) {
-    write(path.join(baseDir, `presentation/pages/${pascal}DetailPage.tsx`), tmplDetailPage({ pascal, routeSegment: routeSeg }))
-    write(path.join(baseDir, `presentation/pages/${pascal}CreatePage.tsx`), tmplCreatePage({ pascal, routeSegment: routeSeg }))
+    write(
+      path.join(baseDir, `presentation/pages/${pascal}DetailPage.tsx`),
+      tmplDetailPage({ pascal, routeSegment: routeSeg })
+    )
+    write(
+      path.join(baseDir, `presentation/pages/${pascal}CreatePage.tsx`),
+      tmplCreatePage({ pascal, routeSegment: routeSeg })
+    )
   }
 
   write(
@@ -782,7 +804,10 @@ async function main() {
   if (!domain) domain = await prompt(rl, 'Domain / feature (kebab-case)', 'my-feature')
   if (subsStr === null || subsStr === undefined) {
     subsStr =
-      args.domain !== null && args.domain !== undefined && args.mode != null && !Number.isNaN(args.mode)
+      args.domain !== null &&
+      args.domain !== undefined &&
+      args.mode != null &&
+      !Number.isNaN(args.mode)
         ? ''
         : await prompt(rl, 'Sub-features (comma, empty = flat)', '')
   }

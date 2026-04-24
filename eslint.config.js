@@ -1,23 +1,210 @@
 import js from '@eslint/js'
+import boundaries from 'eslint-plugin-boundaries'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import { flatConfigs } from 'eslint-plugin-import'
 
-export default defineConfig([
-  globalIgnores(['dist', 'public/mockServiceWorker.js']),
+export default tseslint.config(
+  {
+    ignores: ['dist', 'public/mockServiceWorker.js', 'scripts'],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
-    extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
+    plugins: {
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh,
+      import: flatConfigs.recommended.plugins.import,
+    },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: {
+      boundaries,
+    },
+    settings: {
+      'boundaries/elements': [
+        { type: 'app-bus-types', pattern: 'src/app/bus/types.ts', mode: 'full' },
+        {
+          type: 'feature-domain',
+          pattern: 'src/features/*/domain/**/*',
+          mode: 'full',
+          capture: ['feature'],
+        },
+        {
+          type: 'feature-application',
+          pattern: 'src/features/*/application/**/*',
+          mode: 'full',
+          capture: ['feature'],
+        },
+        {
+          type: 'feature-infrastructure',
+          pattern: 'src/features/*/infrastructure/**/*',
+          mode: 'full',
+          capture: ['feature'],
+        },
+        {
+          type: 'feature-presentation',
+          pattern: 'src/features/*/presentation/**/*',
+          mode: 'full',
+          capture: ['feature'],
+        },
+        {
+          type: 'feature-module',
+          pattern: 'src/features/*/bus.module.ts',
+          mode: 'full',
+          capture: ['feature'],
+        },
+        {
+          type: 'feature-public',
+          pattern: 'src/features/*/index.ts',
+          mode: 'full',
+          capture: ['feature'],
+        },
+        { type: 'app', pattern: 'src/app/**/*', mode: 'full' },
+        { type: 'shared', pattern: 'src/shared/**/*', mode: 'full' },
+        { type: 'mocks', pattern: 'src/mocks/**/*', mode: 'full' },
+        { type: 'config', pattern: 'src/config/**/*', mode: 'full' },
+      ],
+    },
+    rules: {
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'disallow',
+          rules: [
+            {
+              from: { type: 'feature-domain' },
+              allow: {
+                to: [
+                  {
+                    type: 'feature-domain',
+                    captured: { feature: '{{from.captured.feature}}' },
+                  },
+                  { type: 'shared' },
+                ],
+              },
+            },
+            {
+              from: { type: 'feature-application' },
+              allow: {
+                to: [
+                  {
+                    type: ['feature-domain', 'feature-application'],
+                    captured: { feature: '{{from.captured.feature}}' },
+                  },
+                  { type: ['shared', 'app-bus-types'] },
+                ],
+              },
+            },
+            {
+              from: { type: 'feature-infrastructure' },
+              allow: {
+                to: [
+                  {
+                    type: ['feature-domain', 'feature-infrastructure'],
+                    captured: { feature: '{{from.captured.feature}}' },
+                  },
+                  { type: 'shared' },
+                ],
+              },
+            },
+            {
+              from: { type: 'feature-presentation' },
+              allow: {
+                to: [
+                  {
+                    type: [
+                      'feature-domain',
+                      'feature-application',
+                      'feature-infrastructure',
+                      'feature-presentation',
+                    ],
+                    captured: { feature: '{{from.captured.feature}}' },
+                  },
+                  { type: ['shared', 'app', 'app-bus-types'] },
+                ],
+              },
+            },
+            {
+              from: { type: ['feature-module', 'feature-public'] },
+              allow: {
+                to: [
+                  {
+                    type: [
+                      'feature-domain',
+                      'feature-application',
+                      'feature-infrastructure',
+                      'feature-presentation',
+                      'feature-module',
+                      'feature-public',
+                    ],
+                    captured: { feature: '{{from.captured.feature}}' },
+                  },
+                  { type: ['shared', 'app', 'app-bus-types'] },
+                ],
+              },
+            },
+            {
+              from: { type: 'app' },
+              allow: {
+                to: [
+                  {
+                    type: [
+                      'feature-presentation',
+                      'feature-application',
+                      'feature-domain',
+                      'feature-infrastructure',
+                      'feature-module',
+                      'feature-public',
+                    ],
+                  },
+                  { type: ['app', 'shared', 'config'] },
+                ],
+              },
+            },
+            {
+              from: { type: 'shared' },
+              allow: {
+                to: [
+                  { type: 'shared' },
+                  {
+                    type: ['feature-presentation', 'feature-domain', 'feature-public'],
+                    captured: { feature: 'auth' },
+                  },
+                ],
+              },
+            },
+            {
+              from: { type: 'mocks' },
+              allow: {
+                to: [{ type: ['mocks', 'shared', 'feature-domain'] }],
+              },
+            },
+            {
+              from: { type: 'config' },
+              allow: {
+                to: [{ type: ['config', 'shared'] }],
+              },
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -29,5 +216,5 @@ export default defineConfig([
     rules: {
       'react-refresh/only-export-components': 'off',
     },
-  },
-])
+  }
+)
