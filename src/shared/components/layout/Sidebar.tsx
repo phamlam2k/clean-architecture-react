@@ -1,10 +1,11 @@
+import { useTranslation } from 'react-i18next'
+import { Link, useLocation } from 'react-router-dom'
+
 import { Layout, Menu } from 'antd'
 import {
   DashboardOutlined,
   TeamOutlined,
 } from '@ant-design/icons'
-import { Link, useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 
 const { Sider } = Layout
 

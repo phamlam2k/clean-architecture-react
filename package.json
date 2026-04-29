@@ -11,7 +11,9 @@
     "test": "vitest",
     "test:run": "vitest run",
     "create:feature": "node scripts/create-feature.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint:imports": "eslint src --ext .ts,.tsx --rule 'simple-import-sort/imports: error'",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.1",
@@ -54,6 +56,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
+    "eslint-plugin-simple-import-sort": "^13.0.0",
     "globals": "^17.4.0",
     "husky": "^9.1.7",
     "jsdom": "^27.0.1",

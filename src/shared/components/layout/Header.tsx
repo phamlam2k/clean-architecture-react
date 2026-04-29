@@ -1,8 +1,11 @@
-import { Layout, Space, Button } from 'antd'
+import { Button,Layout, Space } from 'antd'
 import { MoonOutlined, SunOutlined } from '@ant-design/icons'
-import { useAuth } from '@/features/auth'
-import { LanguageSwitcher } from '../common/LanguageSwitcher'
+
 import { useTheme } from '@/app/providers/ThemeProvider'
+
+import { useAuth } from '@/features/auth'
+
+import { LanguageSwitcher } from '../common/LanguageSwitcher'
 
 const { Header: AntHeader } = Layout
 

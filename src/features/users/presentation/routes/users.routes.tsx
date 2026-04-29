@@ -1,8 +1,11 @@
 import { lazy } from 'react'
 import { Outlet, type RouteObject } from 'react-router-dom'
+
 import { featureRouteLoader } from '@/app/composition/featureBusTiered'
-import { SuspenseWrapper } from '@/shared/router/SuspenseWrapper'
+import UsersPath from '@/app/router/paths/users.path'
 import { PermissionRoute } from '@/app/router/PermissionRoute'
+
+import { SuspenseWrapper } from '@/shared/router/SuspenseWrapper'
 
 const UserListPage = lazy(() => import('@/features/users/presentation/pages/UserListPage'))
 const UserDetailPage = lazy(() => import('@/features/users/presentation/pages/UserDetailPage'))
@@ -12,7 +15,7 @@ const UserDetailPage = lazy(() => import('@/features/users/presentation/pages/Us
  */
 export const usersChildRoutes: RouteObject[] = [
   {
-    path: 'users',
+    path: UsersPath.list,
     loader: featureRouteLoader('users'),
     element: (
       <PermissionRoute resource="users" action="read">

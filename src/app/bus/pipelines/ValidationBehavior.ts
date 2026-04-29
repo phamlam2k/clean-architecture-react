@@ -1,4 +1,5 @@
 import type { ZodType } from 'zod'
+
 import type { IPipelineBehavior } from '../types'
 
 interface Validatable {
@@ -8,7 +9,6 @@ interface Validatable {
 export class ValidationBehavior implements IPipelineBehavior {
   async handle<T>(request: object, next: () => Promise<T>): Promise<T> {
     const schema = (request as Validatable).constructor.schema
-
     if (schema) {
       const result = schema.safeParse(request)
       if (!result.success) {
